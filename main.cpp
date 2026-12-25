@@ -16,6 +16,34 @@ string shiftStart, shiftEnd;
 int nextToken = 1;
 int currentToken = 0;
 queue<Patient> q;
+void saveData() {
+    ofstream file("data.txt");
+    file << shiftOpen << " "
+         << (shiftStart.empty() ? "-" : shiftStart) << " "
+         << (shiftEnd.empty() ? "-" : shiftEnd) << " "
+         << nextToken << " " << currentToken << "\n";
+
+    queue<Patient> temp = q;
+    while (!temp.empty()) {
+        Patient p = temp.front(); temp.pop();
+        file << p.token << " " << p.name << " "
+             << p.gender << " " << p.age << "\n";
+    }
+}
+
+void loadData() {
+    ifstream file("data.txt");
+    if (!file) return;
+
+    file >> shiftOpen >> shiftStart >> shiftEnd >> nextToken >> currentToken;
+    if (shiftStart == "-") shiftStart = "";
+    if (shiftEnd == "-") shiftEnd = "";
+
+    Patient p;
+    while (file >> p.token >> p.name >> p.gender >> p.age) {
+        q.push(p);
+    }
+}
 
 void printWait(int ahead) {
     if (ahead == 0) {
@@ -61,6 +89,7 @@ void doctorMenu() {
             nextToken = 1;
             currentToken = 0;
             while (!q.empty()) q.pop();
+            saveData();
             cout << "Shift khul gayi: " << shiftStart << " to " << shiftEnd << "\n";
         }
         else if (choice == 2) {
@@ -81,10 +110,12 @@ void doctorMenu() {
                      << " ka treatment done. Next please!\n";
                 q.pop();
                 currentToken = q.empty() ? 0 : q.front().token;
+                saveData();
             }
         }
         else if (choice == 4) {
             shiftOpen = false;
+            saveData();
             cout << "Shift band ho gayi. Naye patient nahi aayenge.\n";
         }
         else if (choice == 5) break;
@@ -115,6 +146,7 @@ void bookToken() {
     int ahead = q.size();
     q.push(p);
     if (currentToken == 0) currentToken = p.token;
+    saveData();
 
     cout << "\nBooked successfully!\n";
     cout << "Your token number: " << p.token << "\n";
@@ -160,9 +192,9 @@ void patientMenu() {
         cout << "\n--- PATIENT PANEL ---\n";
         if (shiftOpen) {
             cout << "Shift: " << shiftStart << " to " << shiftEnd << "\n";
-            cout << "Abhi line me: " << q.size() << " patient\n";
-            cout << "Abhi chal raha hai: Token " << currentToken << "\n";
-            cout << "Abhi book karoge toh ";
+            cout << "Now in queue: " << q.size() << " patient\n";
+            cout << "Currently: Token " << currentToken << "\n";
+            cout << "If you book now ";
             printWait(q.size());
         } else {
             cout << "Doctor ne abhi shift nahi kholi hai.\n";
@@ -182,6 +214,7 @@ void patientMenu() {
 }
 
 int main() {
+    loadData();
     int choice;
     while (true) {
         cout << "\n===== CLINIC APP =====\n";
